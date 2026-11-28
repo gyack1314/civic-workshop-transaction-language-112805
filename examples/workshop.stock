@@ -1,0 +1,52 @@
+# 邻里工坊扩展规则：拆借、补位与组合提交。
+# 与 inputs/plans/usage.stock 同一门语言，演示更多语言能力：
+# 条件读取、按编号变更、范围选择、库存上下界、提交后凭条、分支依赖。
+
+invariant LampLimit: sum(lamp.quantity where group = "east") <= 3
+invariant NoNegativeStock: none(slots s where s.quantity < 0)
+
+# 预约：同一分组同一时段只允许一张有效预约（谓词读防幻读）。
+transaction reserve(name, slot) {
+  require none(reservations where group = "east" and active)
+  require quantity(slot) > 0
+  change slot by -1
+  insert reservation(name, "east")
+  after_commit ticket(name, slot)
+}
+
+# 补位：向某柜格增加库存，受分组存放上限约束。
+transaction add(slot, amount) {
+  if open(slot.group) {
+    change slot by amount
+    after_commit stock_receipt(slot)
+  }
+}
+
+# 拆借：把 amount 件从源柜格挪到同组目标柜格。
+# 源柜格库存下界由 require 与引擎兜底共同保证；整体要么全成要么全不动。
+transaction transfer(fromSlot, toSlot, amount) {
+  require quantity(fromSlot) >= amount
+  require get(slots, toSlot).group == get(slots, fromSlot).group
+  change fromSlot by (0 - amount)
+  change toSlot by amount
+  after_commit transfer_receipt(fromSlot, toSlot, amount)
+}
+
+# 组合提交：先拆借再补位，一次提交内的状态变化与可见凭条保持一致。
+# 任一 require 或不变量失败，整笔回滚，不影响别的柜组继续借用。
+transaction rebalance(fromSlot, toSlot, moveAmount, topUpAmount) {
+  require quantity(fromSlot) >= moveAmount
+  change fromSlot by (0 - moveAmount)
+  change toSlot by moveAmount
+  if open(toSlot.group) {
+    change toSlot by topUpAmount
+    after_commit rebalance_receipt(fromSlot, toSlot, moveAmount, topUpAmount)
+  }
+}
+
+# 范围选择：找出某类别下库存为零的柜格，用于管理员巡查（纯读取）。
+transaction emptyCells(className) {
+  foreach s in all(slots s where s.class == className and s.quantity == 0) {
+    after_commit empty_report(s.id)
+  }
+}
