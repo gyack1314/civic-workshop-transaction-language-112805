@@ -1,0 +1,48 @@
+{
+  "fixtures": {
+    "reserve": {
+      "slots": {
+        "e1": {
+          "class": "lamp",
+          "group": "east",
+          "quantity": 1
+        },
+        "e2": {
+          "class": "lamp",
+          "group": "east",
+          "quantity": 1
+        }
+      },
+      "reservations": []
+    },
+    "increase": {
+      "slots": {
+        "e1": {
+          "class": "lamp",
+          "group": "east",
+          "quantity": 1
+        },
+        "e2": {
+          "class": "lamp",
+          "group": "east",
+          "quantity": 1
+        }
+      },
+      "reservations": []
+    },
+    "closed": {
+      "slots": {
+        "w1": {
+          "class": "lamp",
+          "group": "west",
+          "quantity": 1
+        }
+      },
+      "reservations": []
+    }
+  },
+  "groupOpen": {
+    "east": true,
+    "west": false
+  }
+}

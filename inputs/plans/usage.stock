@@ -1,0 +1,12 @@
+invariant LampLimit: sum(lamp.quantity where group = "east") <= 3
+transaction reserve(name, slot) {
+  require none(reservations where group = "east" and active)
+  require quantity(slot) > 0
+  change slot by -1
+  insert reservation(name, "east")
+  after_commit ticket(name, slot)
+}
+transaction add(slot, amount) {
+  if open(slot.group) { change slot by amount }
+  after_commit stock_receipt(slot)
+}
