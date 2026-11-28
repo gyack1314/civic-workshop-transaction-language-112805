@@ -8,12 +8,12 @@ plans 是工坊操作声明。defaults.json 提供每局的柜位与占用，epi
 
 使用 Node.js 22，无需安装依赖。查看资料清单及文件字节数：
 
-\`\`\`sh
+```sh
 node inspect-inputs.mjs
-\`\`\`
+```
 
 也可以传入一个资料目录供检查。清单入口检查 UTF-8、空文件和 JSON 外层格式。源码示例可用编辑器查看。
 
-\`\`\`sh
+```sh
 npm test
-\`\`\`
+```

@@ -7,6 +7,5 @@ transaction reserve(name, slot) {
   after_commit ticket(name, slot)
 }
 transaction add(slot, amount) {
-  if open(slot.group) { change slot by amount }
-  after_commit stock_receipt(slot)
+  if open(slot.group) { change slot by amount; after_commit stock_receipt(slot) }
 }
